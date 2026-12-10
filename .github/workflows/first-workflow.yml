@@ -1,0 +1,16 @@
+
+name: First_GHAworkflow
+
+on: workflow_dispatch
+
+jobs:
+  first-job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: print Greeting
+        run: echo "Hello world"
+
+      - name: print GoodBye
+        run: |
+          echo "This is my first GHA"
+          echo "workflow executed successfully"
