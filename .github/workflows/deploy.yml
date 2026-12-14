@@ -1,0 +1,52 @@
+
+name: Terraform infra+Deploy dotnet app
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: setup terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Azure login
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDS }}
+
+      - name: Terraform init
+        run: |
+          cd Terraform
+          terraform init
+
+      - name: Terraform apply
+        run: |
+          cd Terraform
+          terraform apply -auto-approve
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        working-directory: Netflixproject1/Netflixproject1
+        run: dotnet restore
+
+      - name: Build
+        working-directory: Netflixproject1/Netflixproject1
+        run: dotnet build --no-restore --configuration Release
+      - name: Publish
+        working-directory: Netflixproject1/Netflixproject1
+        run: dotnet publish --no-build --configuration Release --output ./publish
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v2
+        with:
+          app-name: 'netflixproject1'
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: Netflixproject1/Netflixproject1/publish
