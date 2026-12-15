@@ -7,7 +7,7 @@ variable "resourcegroup_name" {
 variable "location" {
   description = "The location of the resource group"
   type        = string
-  default = "East US" 
+  default = "canadacentral" 
 }
 
 variable "ASP_name" {
